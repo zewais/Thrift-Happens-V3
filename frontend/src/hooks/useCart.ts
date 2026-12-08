@@ -1,0 +1,100 @@
+import { useState } from "react";
+import type { ItemsQuantity, CheckoutItem } from "../types/appTypes";
+import useInventory from "../hooks/useInventory";
+export default function useCart() {
+  const { products, getProductsFromDB } = useInventory();
+  const [itemsQuantity, setItemsQuantity] = useState<ItemsQuantity[]>([]);
+  const [checkoutItems, setCheckoutItems] = useState<CheckoutItem[]>([]);
+
+  function handleAdjustQuantityCounter(
+    id: number,
+    delta: number,
+    remainQuantity: number,
+  ) {
+    setItemsQuantity((prevData) =>
+      prevData.map((prev) =>
+        prev.id === id
+          ? {
+              ...prev,
+              userQuantity: Math.max(
+                prev.userQuantity + delta <= remainQuantity
+                  ? prev.userQuantity + delta
+                  : prev.userQuantity,
+                0,
+              ),
+              // remainQuantity: Math.max(
+              //   prev.remainQuantity - delta <= remainQuantity
+              //     ? prev.remainQuantity - delta
+              //     : prev.remainQuantity,
+              //   0,
+              // ),
+            }
+          : { ...prev },
+      ),
+    );
+  }
+
+  function handleAddToCheckout(
+    id: number,
+    image: string,
+    name: string,
+    quantity: number,
+    userQuantity: number,
+    price: number,
+  ) {
+    setCheckoutItems((prevCheckout) => {
+      const exists = prevCheckout.some((item) => item.id === id);
+
+      if (exists) {
+        return prevCheckout.map((item) =>
+          item.id === id
+            ? { ...item, userQuantity: item.userQuantity + userQuantity }
+            : item,
+        );
+      }
+
+      return [
+        ...prevCheckout,
+        { id, image, name, quantity, userQuantity, price },
+      ];
+    });
+    setItemsQuantity((prevItems) =>
+      prevItems.map((prev) =>
+        prev.id === id
+          ? {
+              ...prev,
+              userQuantity: 0,
+              remainQuantity: prev.remainQuantity - prev.userQuantity,
+            }
+          : { ...prev },
+      ),
+    );
+  }
+
+  function handleRemoveFromCheckout(id: number) {
+    const returnProduct = products.find((prod) => prod.id === id);
+    if (!returnProduct) return;
+    setCheckoutItems((prevItems) => prevItems.filter((item) => item.id !== id));
+    setItemsQuantity((prevItems) =>
+      prevItems.map((item) => {
+        return item.id === id
+          ? { ...item, remainQuantity: returnProduct.quantity }
+          : { ...item };
+      }),
+    );
+  }
+
+  function handleEmptyCheckout() {
+    getProductsFromDB();
+    setCheckoutItems([]);
+  }
+
+  return {
+    itemsQuantity,
+    checkoutItems,
+    handleAdjustQuantityCounter,
+    handleAddToCheckout,
+    handleRemoveFromCheckout,
+    handleEmptyCheckout,
+  };
+}
