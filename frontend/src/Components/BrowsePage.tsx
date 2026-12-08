@@ -8,7 +8,7 @@ export default function BrowsePage() {
     <div>
       <NavBar />
       <h1>Browse Our Inventory</h1>
-      <ItemsContainer products={products} mode="public" />;
+      <ItemsContainer products={products} mode="public" />
     </div>
   );
 }

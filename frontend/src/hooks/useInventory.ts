@@ -8,7 +8,7 @@ export default function useInventory() {
   const { products, getProductsFromDB } = useProducts();
   const [responseMessage, setResponseMessage] = useState<string>("");
   const [clothesArticle, setClothesArticle] = useState<ClothingProduct>({
-    id: 0,
+    id: -1,
     name: "",
     image: "",
     fit: "men",
@@ -35,14 +35,14 @@ export default function useInventory() {
 
   async function handleOnSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (clothesArticle.id === 0) {
+    if (clothesArticle.id === -1) {
       try {
         await axios
           .post(
             "http://localhost:3000/data",
             {
               ...clothesArticle,
-              id: parseInt((Math.random() * 10000).toFixed(0)),
+              id: parseInt((Math.random() * 100000 + 50).toFixed(0)),
             },
             getAuthHeader(),
           )
@@ -66,7 +66,7 @@ export default function useInventory() {
       }
     }
     setClothesArticle({
-      id: 0,
+      id: -1,
       name: "",
       image: "",
       fit: "men",

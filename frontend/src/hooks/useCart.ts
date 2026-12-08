@@ -3,7 +3,9 @@ import type { ItemsQuantity, CheckoutItem } from "../types/appTypes";
 import type { ClothingProduct } from "../data/data";
 
 export default function useCart(products: ClothingProduct[]) {
-  const [itemsQuantity, setItemsQuantity] = useState<ItemsQuantity[]>([]);
+  const [itemsQuantity, setItemsQuantity] = useState<ItemsQuantity[]>(() =>
+    createQuantities(),
+  );
   const [checkoutItems, setCheckoutItems] = useState<CheckoutItem[]>([]);
   const [previousProducts, setPreviousProducts] = useState(products);
 
@@ -95,14 +97,14 @@ export default function useCart(products: ClothingProduct[]) {
     setItemsQuantity((prevItems) =>
       prevItems.map((item) => {
         return item.id === id
-          ? { ...item, remainQuantity: returnProduct.quantity }
+          ? { ...item, userQuantity: 0, remainQuantity: returnProduct.quantity }
           : { ...item };
       }),
     );
   }
 
   function handleEmptyCheckout() {
-    createQuantities();
+    setItemsQuantity(createQuantities());
     setCheckoutItems([]);
   }
 

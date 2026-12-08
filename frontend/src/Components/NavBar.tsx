@@ -8,9 +8,12 @@ export default function NavBar() {
       <Link to="/">
         <img src="src\assets\images\logo.png" alt="" width="150px" />
       </Link>
+      <br />
+      <Link to="/browse">Browse Inventory</Link>
       {!isAuthenticated && (
         <div>
           <Link to="/login">Login</Link>
+          <br />
           <Link to="/register">Register</Link>
         </div>
       )}
@@ -19,11 +22,12 @@ export default function NavBar() {
       {currentUser?.role === "admin" && (
         <Link to="/admin">Invertory Management</Link>
       )}
-
-      <div>
-        <span>Welcome {currentUser?.username}</span>
-        <button onClick={() => handleLogout()}>Logout</button>
-      </div>
+      {isAuthenticated && (
+        <div>
+          <p>Welcome {currentUser?.username}</p>
+          <button onClick={() => handleLogout()}>Logout</button>
+        </div>
+      )}
     </div>
   );
 }

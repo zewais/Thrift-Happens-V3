@@ -1,12 +1,10 @@
-import { Link } from "react-router-dom";
+import NavBar from "./NavBar";
+
 export default function HomePage() {
   return (
     <div>
+      <NavBar />
       <h1>Welcome to Home Page</h1>
-      <br />
-      <Link to="/login">Login</Link>
-      <br />
-      <Link to="/register">Not a user? Register here!</Link>
     </div>
   );
 }
