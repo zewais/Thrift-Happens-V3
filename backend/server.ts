@@ -127,7 +127,6 @@ server.patch(
 //POST register route to create new users
 server.post("/register", async (request, response) => {
   const { username, password } = request.body;
-  console.log(request.body);
   try {
     const hashedPassword = await bcrypt.hash(password, 10);
     const newUser = new User({

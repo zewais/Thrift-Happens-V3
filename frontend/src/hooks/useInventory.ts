@@ -1,10 +1,11 @@
-import { useState, useEffect, type ChangeEvent, type SubmitEvent } from "react";
+import { useState, type ChangeEvent, type SubmitEvent } from "react";
 import type { ClothingProduct } from "../data/data";
 import axios from "axios";
-
+import useProducts from "./useProducts";
 import getAuthHeader from "../utils/getAuthHeaders";
 
-export default function useProducts() {
+export default function useInventory() {
+  const { products, getProductsFromDB } = useProducts();
   const [responseMessage, setResponseMessage] = useState<string>("");
   const [clothesArticle, setClothesArticle] = useState<ClothingProduct>({
     id: 0,
@@ -19,38 +20,6 @@ export default function useProducts() {
     quantity: 0,
     itemQuantity: 0,
   });
-  const [products, setProducts] = useState<ClothingProduct[]>([]);
-  async function getProductsFromDB() {
-    try {
-      const { data } = await axios.get("http://localhost:3000/data");
-      setProducts(
-        data.sort((a: ClothingProduct, b: ClothingProduct) => b.id - a.id),
-      );
-      //   setItemsQuantity(
-      //     data.map((prod: ClothingProduct) => ({
-      //       id: prod.id,
-      //       userQuantity: 0,
-      //       remainQuantity: prod.quantity,
-      //     })),
-      //   );
-    } catch (error) {
-      console.log(error);
-    }
-  }
-
-  useEffect(() => {
-    async function getProductsFromDB() {
-      try {
-        const { data } = await axios.get("http://localhost:3000/data");
-        setProducts(
-          data.sort((a: ClothingProduct, b: ClothingProduct) => b.id - a.id),
-        );
-      } catch (error) {
-        console.log(error);
-      }
-    }
-    getProductsFromDB();
-  }, []);
 
   function handleOnChange(
     e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>,
@@ -132,6 +101,7 @@ export default function useProducts() {
   return {
     products,
     responseMessage,
+    clothesArticle,
     getProductsFromDB,
     handleOnChange,
     handleOnSubmit,

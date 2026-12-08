@@ -1,10 +1,24 @@
 import { useState } from "react";
 import type { ItemsQuantity, CheckoutItem } from "../types/appTypes";
-import useInventory from "../hooks/useInventory";
-export default function useCart() {
-  const { products, getProductsFromDB } = useInventory();
+import type { ClothingProduct } from "../data/data";
+
+export default function useCart(products: ClothingProduct[]) {
   const [itemsQuantity, setItemsQuantity] = useState<ItemsQuantity[]>([]);
   const [checkoutItems, setCheckoutItems] = useState<CheckoutItem[]>([]);
+  const [previousProducts, setPreviousProducts] = useState(products);
+
+  function createQuantities() {
+    return products.map((product) => ({
+      id: product.id,
+      userQuantity: 0,
+      remainQuantity: product.quantity,
+    }));
+  }
+
+  if (products !== previousProducts) {
+    setPreviousProducts(products);
+    setItemsQuantity(createQuantities());
+  }
 
   function handleAdjustQuantityCounter(
     id: number,
@@ -42,6 +56,9 @@ export default function useCart() {
     userQuantity: number,
     price: number,
   ) {
+    if (userQuantity <= 0 || userQuantity > quantity) {
+      return;
+    }
     setCheckoutItems((prevCheckout) => {
       const exists = prevCheckout.some((item) => item.id === id);
 
@@ -85,13 +102,19 @@ export default function useCart() {
   }
 
   function handleEmptyCheckout() {
-    getProductsFromDB();
+    createQuantities();
     setCheckoutItems([]);
   }
+
+  const checkoutTotal = checkoutItems.reduce(
+    (total, item) => total + item.price * item.userQuantity,
+    0,
+  );
 
   return {
     itemsQuantity,
     checkoutItems,
+    checkoutTotal,
     handleAdjustQuantityCounter,
     handleAddToCheckout,
     handleRemoveFromCheckout,
